@@ -7,7 +7,7 @@ Own ~185M transformer (184,124,420 params), trained from scratch on
 ## Model file (Kaggle)
 Checkpoint `siem_model_best.pt` (736,554,000 bytes,
 SHA-256 `f4544d60567fe83549c6c2901190cf92fc7aeff74704251ba0934de6bfcb42d1`)
-is hosted on Kaggle: <!-- KAGGLE_MODEL_URL: paste Kaggle Model/Dataset link here -->
+is hosted on Kaggle: https://www.kaggle.com/models/abhishekaravind2005/siem-decision-model/pytorch/best-checkpoint
 Notebook: https://www.kaggle.com/code/abhishekaravind2005/siem-data-pipeline-kaggle
 Download the checkpoint next to `app.py`. Kaggle stores the file; this
 service serves it (a notebook sleeps, it is not a live API).
