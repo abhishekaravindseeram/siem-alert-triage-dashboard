@@ -13,15 +13,16 @@ export default function App(){
  if(!token)return <main className="login"><h1>SIEM Alert Triage</h1><p>Decision support for SOC analysts. Human approves every action.</p>{err&&<p className="err">{err}</p>}
   <form onSubmit={login}><input value={email} onChange={e=>setEmail(e.target.value)}/><input type="password" value={password} onChange={e=>setPassword(e.target.value)}/><button>Login (demo)</button></form></main>;
  return <main>
-  <header><h1>SIEM Alert Triage Dashboard</h1><button onClick={()=>{localStorage.removeItem('token');setToken('');}}>Logout</button></header>
-  <p className="note">Prototype decision engine (keyword + rules). 185M SIEM decision model v1 trained (calibrated test 76.92%); API integration pending; low confidence always goes to human review.</p>{err&&<p className="err">{err}</p>}
+  <header><div><h1>SIEM Alert Triage</h1><p className="sub"><span className="live"><span className="dot"/>SOC decision support</span> · 185M model v1 · calibrated 76.92% · human approves every action</p></div><button onClick={()=>{localStorage.removeItem('token');setToken('');}}>Logout</button></header>
+  <p className="note">Model + rule fallback: low confidence always goes to human review. High/critical never auto-close.</p>{err&&<p className="err">{err}</p>}
+  {stats&&<section className="kpis">{[['Alerts',alerts.length],['Escalate',stats.byDecision?.escalate||0],['Human review',stats.byDecision?.human_review||0],['Auto-close',stats.byDecision?.auto_close||0]].map(([k,v])=><div key={k} className="card kpi"><span>{k}</span><b>{v}</b></div>)}</section>}
   {stats&&<section className="grid"><Bars title="By decision" data={stats.byDecision}/><Bars title="By severity" data={stats.bySeverity}/><Bars title="By source" data={stats.bySource}/></section>}
   <section className="toolbar"><input placeholder="Search alerts" value={q} onChange={e=>setQ(e.target.value)}/>
    <select value={decision} onChange={e=>setDecision(e.target.value)}><option value="">All decisions</option><option>escalate</option><option>auto_close</option><option>human_review</option></select></section>
-  <section className="layout"><div>{alerts.map(a=><article key={a._id} className="card alert" onClick={()=>setSel(a)}>
+  <section className="layout"><div>{alerts.map((a,i)=><article key={a._id} style={{animationDelay:`${i*60}ms`}} className={'card alert'+(sel?._id===a._id?' sel':'')} onClick={()=>setSel(a)}>
     <b>{a.title}</b><span className="badge" style={{background:badge(a.decision)}}>{a.decision}</span>
     <p>{a.severity} · {a.source} · risk {a.riskScore} · confidence {Math.round(a.confidence*100)}% · {a.status}</p></article>)}</div>
-   <div>{sel&&<article className="card"><h2>{sel.title}</h2><p>{sel.description}</p><p><b>Decision:</b> {sel.decision} ({Math.round(sel.confidence*100)}%)</p>
+   <div>{sel&&<article className="card detail"><h2>{sel.title}</h2><p>{sel.description}</p><p style={{display:'flex',gap:14,alignItems:'center'}}><span className="ring" style={{'--p':Math.round(sel.confidence*100)}}><i>{Math.round(sel.confidence*100)}%</i></span><span><b>Decision:</b> {sel.decision}<br/><span className="meta">confidence · risk {sel.riskScore}</span></span></p>
     <h3>Why</h3><ul>{sel.reasons?.map(r=><li key={r}>{r}</li>)}</ul><h3>Playbook</h3><ol>{sel.playbook?.map(r=><li key={r}>{r}</li>)}</ol>
     {['escalate','auto_close','human_review'].map(d=><button key={d} onClick={async()=>{setSel(await api(`/api/alerts/${sel._id}/feedback`,{method:'POST',body:JSON.stringify({analystDecision:d})},token));load();}}>{d===sel.decision?'Approve: ':'Override: '}{d}</button>)}
     {sel.feedback&&<p>Feedback: {sel.feedback.analystDecision} by {sel.feedback.by}</p>}</article>}

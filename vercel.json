@@ -1,0 +1,1 @@
+{"buildCommand":"npm run build","functions":{"api/index.js":{"maxDuration":30}},"outputDirectory":"dist","rewrites":[{"destination":"/api/index.js","source":"/api/(.*)"}]}
