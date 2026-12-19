@@ -5,6 +5,7 @@ Kaggle hosts the checkpoint; download it locally, this service serves it —
 a Kaggle notebook is not a live API (it sleeps)."""
 import os
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 LABELS = ["auto_close", "human_review", "escalate"]
@@ -45,6 +46,43 @@ def load():
     torch.set_num_threads(int(os.getenv("TORCH_THREADS","2")))
     _state["model"], _state["load_info"] = load_quantized(path)
     _state["torch"] = torch
+
+@app.get("/", response_class=HTMLResponse)
+def home():
+    ok = "model" in _state
+    return f"""<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>SIEM Decision Model v1</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;font-family:Georgia,serif;background:#f7f5ee;color:#1d2b26}}
+main{{max-width:860px;margin:auto;padding:48px 24px}}
+.tag{{font:12px monospace;letter-spacing:.18em;text-transform:uppercase;color:#0f766e}}
+h1{{font-size:clamp(36px,6vw,64px);line-height:1.02;margin:14px 0}}
+p{{font-size:18px;line-height:1.6;color:#42534b}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:32px 0}}
+.card{{background:#eef3ec;border:1px solid #d8e2d5;border-radius:14px;padding:18px}}
+.card b{{display:block;font-size:30px;color:#0f766e}}.card span{{font:12px monospace;text-transform:uppercase}}
+.dot{{display:inline-block;width:11px;height:11px;border-radius:50%;background:{'#16a34a' if ok else '#dc2626'};animation:p 1.6s infinite}}
+@keyframes p{{50%{{opacity:.35}}}}a{{color:#0f766e;font-weight:bold}}
+.flow{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:13px monospace;margin:26px 0}}
+.flow i{{background:#fff;border:1px solid #d8e2d5;padding:8px 12px;border-radius:99px;font-style:normal}}
+@media(prefers-reduced-motion:reduce){{.dot{{animation:none}}}}
+</style><main>
+<div class=tag>Abhishek Aravind Seeram · Model Service</div>
+<h1>SIEM Decision<br>Model v1</h1>
+<p><span class=dot></span> {'Live and loaded' if ok else 'Model not loaded'} — decides every alert: <b>escalate</b>, <b>auto-close</b>, or <b>human review</b>. Augments analysts, never replaces them.</p>
+<div class=flow><i>Alert</i>→<i>Normalise</i>→<i>185M model</i>→<i>Calibration τ=0.4</i>→<i>Analyst</i></div>
+<div class=grid>
+<div class=card><b>185M</b><span>parameters, from scratch</span></div>
+<div class=card><b>76.92%</b><span>calibrated test accuracy</span></div>
+<div class=card><b>1.57M</b><span>alerts trained</span></div>
+<div class=card><b>0.7584</b><span>macro F1</span></div>
+</div>
+<p><a href="https://siem-alert-triage-dashboard.vercel.app">Open live dashboard</a> ·
+<a href="https://github.com/abhishekaravindseeram/siem-alert-triage-dashboard">GitHub repo</a> ·
+<a href="https://www.kaggle.com/models/abhishekaravind2005/siem-decision-model/pytorch/best-checkpoint">Kaggle model</a> ·
+<a href="/health">Health JSON</a> · <a href="/docs">API docs</a></p>
+</main></html>"""
 
 @app.get("/health")
 def health():
