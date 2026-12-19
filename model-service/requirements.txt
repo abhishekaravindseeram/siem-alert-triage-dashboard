@@ -1,5 +1,6 @@
 fastapi
 uvicorn
 pydantic
+--extra-index-url https://download.pytorch.org/whl/cpu
 torch
-tokenizers
+tokenizers==0.22.1

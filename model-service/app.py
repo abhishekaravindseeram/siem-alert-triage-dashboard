@@ -35,14 +35,15 @@ def apply_calibration(probs, tau=TAU):
 def load():
     import torch
     from tokenizers import Tokenizer
-    from model import load_checkpoint
-    path = os.getenv("MODEL_PATH", "siem_model_best.pt")
+    from model import load_quantized
+    path = os.getenv("MODEL_PATH", "model_int8.pt")
     if not os.path.exists(path):
         _state["error"] = f"checkpoint not found: {path} (download from Kaggle)"
         return
     tok_path = os.getenv("TOKENIZER_PATH", "tokenizer.json")
     _state["tokenizer"] = Tokenizer.from_file(tok_path)
-    _state["model"], _state["load_info"] = load_checkpoint(path)
+    torch.set_num_threads(int(os.getenv("TORCH_THREADS","2")))
+    _state["model"], _state["load_info"] = load_quantized(path)
     _state["torch"] = torch
 
 @app.get("/health")
@@ -56,7 +57,7 @@ def predict(alert: Alert):
     if "model" not in _state:
         raise HTTPException(503, _state.get("error", "model not loaded"))
     torch, tok, model = _state["torch"], _state["tokenizer"], _state["model"]
-    ids = tok.encode(alert_text(alert)).ids[: model.config["max_len"]] or [0]
+    ids = [1] + tok.encode(alert_text(alert)).ids[: model.config["max_len"]-1]  # [CLS]
     x = torch.tensor([ids], dtype=torch.long)
     mask = x.eq(0)
     with torch.no_grad():
