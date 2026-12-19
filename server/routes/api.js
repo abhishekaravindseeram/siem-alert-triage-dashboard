@@ -2,6 +2,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const store = require('../store');
 const { decide } = require('../services/decisionEngine');
+const { decideWithModel } = require('../services/modelClient');
 
 const router = express.Router();
 const DEMO_EMAIL = process.env.DEMO_EMAIL || 'analyst@demo.local';
@@ -50,7 +51,7 @@ function parseCsv(text) {
   return rows.filter(r => r.some(v => v.trim() !== ''));
 }
 
-router.get('/health', (req, res) => res.json({ status: 'ok', storage: store.getMode(), engine: 'keyword-rules-prototype', time: new Date().toISOString() }));
+router.get('/health', (req, res) => res.json({ status: 'ok', storage: store.getMode(), engine: process.env.MODEL_SERVICE_URL ? 'siem-185m-v1 (rule fallback)' : 'keyword-rules-prototype', time: new Date().toISOString() }));
 
 router.post('/auth/login', (req, res) => {
   const { email, password } = req.body || {};
@@ -59,10 +60,10 @@ router.post('/auth/login', (req, res) => {
   res.json({ token: jwt.sign({ email, role: 'analyst' }, process.env.JWT_SECRET || 'dev-secret', { expiresIn: '8h' }), email });
 });
 
-router.post('/decide', (req, res) => {
+router.post('/decide', async (req, res) => {
   const err = validateAlert(req.body);
   if (err) return res.status(400).json({ error: err });
-  res.json(decide(req.body));
+  res.json(await decideWithModel(req.body)); // model service, rule fallback
 });
 
 router.get('/alerts', auth, async (req, res) => {
