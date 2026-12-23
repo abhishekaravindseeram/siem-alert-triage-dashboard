@@ -12,11 +12,14 @@ Security teams receive 1,000–2,000 alerts a day; reading every alert manually 
 | TF-IDF + Logistic Regression baseline (val) | 76.85% | 0.7580 |
 | 185M model, epoch 2 (val) | 76.50% | 0.7563 |
 | 185M model, raw argmax (test) | 76.55% | 0.7561 |
-| 185M model, calibrated τ=0.4 (test) | **76.92%** | **0.7584** |
+| 185M model v1, calibrated τ=0.4 (test) | 76.92% | 0.7584 |
+| 185M model v2 (+1 epoch, LR 2e-5), raw (test) | 76.88% | 0.7582 |
+| 185M model v2, calibrated τ=0.4 (test) | **76.96%** | **0.7588** |
 
 - Rare-attack recall (test): privilege escalation **335/335**, persistence **2523/2523**; webshell 2/5 and reverse shell 0/1 — very small-n, so those two numbers are not reliable yet and rare-attack data remains the weak point.
 - Per-source accuracy: AIT-ADS **98.21%**, OTRF **100%**, Microsoft GUIDE **69.7%** — GUIDE is the weak source and drags the overall score down.
 - Honest reading: raw model ≈ baseline; calibration puts it slightly above. No claim of beating the baseline by a large margin. Tests in this repo: **102/102 pass**.
+- **v2 update (23 Dec 2026):** one extra epoch fine-tuned from the v1 checkpoint at lower learning rate (2e-5, 11,139 steps, same common_v2 split). Calibrated test **76.96% / 0.7588** vs v1 76.92% / 0.7584; escalate recall 0.764 (calibrated). This is a **narrow** improvement, reported as measured — not a breakthrough. The live model service now serves v2 (`siem-185m-v2`, int8-quantized, temperature 0.85, τ=0.4).
 
 ## Live demo
 - Dashboard: https://siem-alert-triage-dashboard.vercel.app (demo login `analyst@demo.local` / `demo1234`)

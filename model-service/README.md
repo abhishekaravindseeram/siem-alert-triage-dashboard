@@ -1,7 +1,7 @@
-# SIEM Decision Model v1 — inference service
+# SIEM Decision Model v2 — inference service
 
 Own ~185M transformer (184,124,420 params), trained from scratch on
-1,573,195 alerts. Calibrated test: **76.92% acc / 0.7584 macro F1**
+1,573,195 alerts. Calibrated test: **76.96% acc / 0.7588 macro F1** (v2 = v1 + one extra epoch at lower LR; v1 was 76.92% / 0.7584 — a narrow gain, honestly reported)
 (temperature 0.85, tau=0.4 -> uncertain alerts go to human review).
 
 ## Model file (Kaggle)

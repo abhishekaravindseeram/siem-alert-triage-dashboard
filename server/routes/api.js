@@ -51,7 +51,7 @@ function parseCsv(text) {
   return rows.filter(r => r.some(v => v.trim() !== ''));
 }
 
-router.get('/health', (req, res) => res.json({ status: 'ok', storage: store.getMode(), engine: process.env.MODEL_SERVICE_URL ? 'siem-185m-v1 (rule fallback)' : 'keyword-rules-prototype', time: new Date().toISOString() }));
+router.get('/health', (req, res) => res.json({ status: 'ok', storage: store.getMode(), engine: process.env.MODEL_SERVICE_URL ? 'siem-185m-v2 (rule fallback)' : 'keyword-rules-prototype', time: new Date().toISOString() }));
 
 router.post('/auth/login', (req, res) => {
   const { email, password } = req.body || {};

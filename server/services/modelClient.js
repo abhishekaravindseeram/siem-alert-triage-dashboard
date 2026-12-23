@@ -22,7 +22,7 @@ async function decideWithModel(alert, opts = {}) {
     if (!DECISIONS.includes(m.decision) || typeof m.confidence !== 'number')
       throw new Error('invalid model response');
     let { decision, confidence } = m;
-    const reasons = [`185M model v1 probabilities: ${JSON.stringify(m.probabilities || {})}`];
+    const reasons = [`185M model v2 probabilities: ${JSON.stringify(m.probabilities || {})}`];
     if (m.routed_to_human_review) reasons.push('low confidence (tau=0.4): human review');
     const sev = String(alert?.severity || '').trim().toLowerCase();
     if (decision === 'auto_close' && (sev === 'high' || sev === 'critical')) {
@@ -32,7 +32,7 @@ async function decideWithModel(alert, opts = {}) {
       : decision === 'human_review' ? 50 : Math.round((1 - confidence) * 40);
     return { decision, confidence, riskScore: risk, reasons,
              playbook: playbookFor(alert?.type, alert?.title),
-             probabilities: m.probabilities || null, engine: m.engine || 'siem-185m-v1' };
+             probabilities: m.probabilities || null, engine: m.engine || 'siem-185m-v2' };
   } catch (e) {
     return { ...decide(alert), engine: 'keyword-rules-prototype',
              reasons: [...decide(alert).reasons, `model service unavailable, rule fallback (${e.message})`] };

@@ -107,7 +107,7 @@ export default function App() {
             <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></label>
             <button className="btn-primary" type="submit">Sign in</button>
           </form>
-          <p className="login-foot mono">demo account pre-filled · model v1 · calibrated 76.92%</p>
+          <p className="login-foot mono">demo account pre-filled · model v2 · calibrated 76.96%</p>
         </div>
       </main>
     );
@@ -128,7 +128,7 @@ export default function App() {
         </nav>
         <div className="side-foot">
           <p><span className="status-dot" />Model service connected</p>
-          <p className="mono">siem-185m-v1 · τ 0.4</p>
+          <p className="mono">siem-185m-v2 · τ 0.4</p>
           <p>Low confidence goes to a human. High and critical never auto-close.</p>
         </div>
       </aside>
@@ -277,7 +277,7 @@ export default function App() {
         )}
 
         <footer className="foot muted">
-          185M model trained from scratch on 1,573,195 labelled alerts · calibrated test accuracy 76.92% ·
+          185M model trained from scratch on 1,573,195 labelled alerts · calibrated test accuracy 76.96% ·
           uncertain alerts route to a human, so the remaining error lands with the analyst, not the company.
         </footer>
       </main>
